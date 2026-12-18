@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { faFilm, faPlay } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -34,6 +34,11 @@ const MovieDetail = () => {
     const { slug } = useParams();
     const { handlePlayTrailer } = useModalContext();
     const { data: movie, loading, error } = useKKMovie(slug);
+    // Phiên bản (server) đang chọn: dùng cho nút "Xem ngay" và danh sách tập
+    const [serverIndex, setServerIndex] = useState(0);
+    useEffect(() => {
+        setServerIndex(0);
+    }, [slug]);
 
     const relatedCategory = movie?.categories?.[0];
     const { data: related } = useKKList(
@@ -60,7 +65,9 @@ const MovieDetail = () => {
         );
     }
 
-    const firstEpisode = movie.servers?.[0]?.episodes?.[0];
+    const servers = movie.servers || [];
+    const activeServer = Math.min(serverIndex, Math.max(servers.length - 1, 0));
+    const firstEpisode = servers[activeServer]?.episodes?.[0];
     const tags = [
         movie.quality,
         movie.lang,
@@ -94,7 +101,7 @@ const MovieDetail = () => {
                         <h1 className="text-2xl font-bold leading-tight sm:text-3xl min-[1025px]:text-4xl">
                             {movie.name}
                         </h1>
-                        <p className="mt-1 text-primary">{movie.originName}</p>
+                        <p className="mt-1 text-gray-300">{movie.originName}</p>
 
                         <div className="mt-4 flex flex-wrap gap-2 text-xs sm:text-sm">
                             {tags.map((tag) => (
@@ -110,7 +117,7 @@ const MovieDetail = () => {
                         <div className="mt-5 flex flex-wrap items-center gap-3">
                             {firstEpisode && (
                                 <Link
-                                    to={`/xem/${movie.slug}`}
+                                    to={`/xem/${movie.slug}?sv=${activeServer}&tap=${firstEpisode.slug}`}
                                     className="flex h-11 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-ink transition-colors hover:bg-primary-hover"
                                 >
                                     <FontAwesomeIcon icon={faPlay} />
@@ -142,6 +149,20 @@ const MovieDetail = () => {
                                 </div>
                             )}
                         </div>
+
+                        {servers.length > 1 && (
+                            <div className="mt-4 flex flex-wrap items-center gap-3">
+                                <span className="text-sm text-muted">
+                                    Phiên bản
+                                </span>
+                                <EpisodeList
+                                    movie={movie}
+                                    activeServer={activeServer}
+                                    onSelect={setServerIndex}
+                                    serversOnly
+                                />
+                            </div>
+                        )}
 
                         <div className="mt-6 space-y-1.5">
                             {movie.categories.length > 0 && (
@@ -185,7 +206,8 @@ const MovieDetail = () => {
                 </div>
             </div>
 
-            <div className="mx-auto max-w-screen-xl space-y-6 px-4 py-8 text-white sm:px-6">
+            {/* relative: nổi lên trên ảnh nền phía trên (ảnh cao 520px, dài hơn phần thông tin trên desktop) */}
+            <div className="relative mx-auto max-w-screen-xl space-y-6 px-4 py-8 text-white sm:px-6">
                 {movie.content && (
                     <section className="rounded-xl bg-surface-2 p-4 sm:p-5">
                         <h2 className="mb-2 text-lg font-semibold">
@@ -197,10 +219,19 @@ const MovieDetail = () => {
                     </section>
                 )}
 
-                <section className="rounded-xl bg-surface-2 p-4 sm:p-5">
-                    <h2 className="mb-4 text-lg font-semibold">Danh sách tập</h2>
-                    <EpisodeList movie={movie} />
-                </section>
+                {!movie.isSingle && (
+                    <section className="rounded-xl bg-surface-2 p-4 sm:p-5">
+                        <h2 className="mb-4 text-lg font-semibold">
+                            Danh sách tập
+                        </h2>
+                        <EpisodeList
+                            key={activeServer}
+                            movie={movie}
+                            activeServer={activeServer}
+                            showServerTabs={false}
+                        />
+                    </section>
+                )}
             </div>
 
             <MediaList movies={relatedMovies} title="Có thể bạn sẽ thích" />

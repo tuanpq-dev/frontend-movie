@@ -1,6 +1,6 @@
 # CLAUDE.md — frontend-movie
 
-Web xem phim (KLTN). React 18 + Vite 5 + Tailwind 3. Trang admin dùng Ant Design 5. UI người xem đang được làm lại theo phong cách **RoPhim** (rophim1.vip/phimhay).
+Web xem phim **Thúng Phim** (KLTN). React 18 + Vite 5 + Tailwind 3. Trang admin dùng Ant Design 5. UI người xem theo phong cách **Netflix** (nền gần đen, nhấn đỏ, hàng phim cuộn ngang, banner một phim có trailer). Trước 2026-11-24 theo RoPhim.
 
 **Phạm vi người xem:** chỉ xem, lọc, tìm kiếm phim. Nguồn phim là **KKPhim** (`phimapi.com`). Phía người xem **không có** đăng nhập, yêu thích, bình luận, thanh toán. Backend riêng (`VITE_API_URL`) chỉ còn phục vụ admin và `/sign-in` cho admin. Ngoại lệ: **Xem chung** (Watch Party) cần kênh realtime: mặc định P2P WebRTC qua **Trystero** (không cần cấu hình), có env Supabase thì dùng Supabase Realtime. Xem [docs/WATCH_PARTY.md](docs/WATCH_PARTY.md).
 
@@ -18,27 +18,29 @@ Web xem phim (KLTN). React 18 + Vite 5 + Tailwind 3. Trang admin dùng Ant Desig
    - `html` đang có `scroll-behavior: smooth`, nên muốn nhảy ngay phải dùng `behavior: "instant"` (`"auto"` vẫn cuộn mượt).
    - Section dưới màn hình thì tải lười bằng `useInView`.
    - Danh sách có phân trang/lọc thì dùng `keepPreviousData` thay vì hiện lại skeleton.
+   - `body` và `#root` dùng `overflow-x: clip`, **không** đổi lại `hidden` (`hidden` biến chúng thành vùng cuộn riêng làm header sticky không bám).
 
 ## Design tokens (Tailwind)
 
 | Token | Giá trị | Dùng cho |
 |---|---|---|
-| `surface` | `#191B24` | Nền trang, header, gradient phủ banner (`from-surface/90`) |
-| `surface-top` | `#202331` | Drawer menu mobile, nền banner, panel nổi |
-| `surface-2` | `#282B3A` | Card, dropdown, panel, khung bình luận |
-| `surface-3` | `#2F3346` | Hover nền, skeleton, nút phụ |
-| `surface-4` / `surface-5` | `#3E435C` / `#535D8E` | Hover của `surface-3`, viền nhấn |
-| `surface-footer` | `#0F111A` | Footer |
-| `primary` | `#FFD875` | Màu nhấn duy nhất (nút chính, link active, icon, tiêu đề hover) |
-| `primary-hover` | `#FFDE8A` | Hover của `primary` |
-| `primary-ink` | `#191B24` | Chữ trên nền `primary` hoặc nền trắng |
-| `accent` | `#1667CF` | Badge tập/lồng tiếng trên card (xanh RoPhim) |
-| `muted` | `#AAAAAA` | Chữ phụ (năm, thời lượng, meta, tên gốc) |
+| `surface` | `#141414` | Nền trang, header khi cuộn, gradient phủ banner (`from-surface/90`). Chữ trên nút trắng (`bg-white text-surface`) |
+| `surface-top` | `#181818` | Drawer menu mobile, panel nổi |
+| `surface-2` | `#1F1F1F` | Card, dropdown, panel |
+| `surface-3` | `#2A2A2A` | Hover nền, skeleton, nút phụ |
+| `surface-4` / `surface-5` | `#333333` / `#4D4D4D` | Hover của `surface-3`, viền nhấn, nút "Thông tin khác" (`bg-surface-5/70`) |
+| `surface-footer` | `#0B0B0B` | Footer |
+| `primary` | `#E50914` | Màu nhấn duy nhất (nút chính, badge chất lượng, logo, icon) |
+| `primary-hover` | `#F6121D` | Hover của `primary` |
+| `primary-ink` | `#FFFFFF` | Chữ trên nền `primary` (**không** dùng trên nền trắng nữa) |
+| `accent` | `#1667CF` | Badge tập/lồng tiếng trên card poster |
+| `muted` | `#B3B3B3` | Chữ phụ (năm, thời lượng, meta, tên gốc) |
 | `line` | `rgb(255 255 255 / .06)` | Viền mảnh |
 | `font-sans` | Inter | Font mặc định (Google Fonts nạp trong [index.html](index.html)) |
 
 - Trong CSS thuần dùng `theme("colors.surface.DEFAULT")`, ví dụ [carousel.css](src/components/FeatureMovies/carousel.css).
-- Class tiện ích global ở [src/index.css](src/index.css): `.page-surface`, `.media-section`, `.card-hover`, `.skeleton-shimmer`, `.container`.
+- Class tiện ích global ở [src/index.css](src/index.css): `.page-surface`, `.media-section`, `.card-hover`, `.skeleton-shimmer`, `.container`, `.scroll-row` (ẩn thanh cuộn ngang).
+- Link điều hướng trên header: thường `text-gray-300`, active `font-semibold text-white` (kiểu Netflix, không dùng `primary`).
 - Màu nhấn được giữ cố ý (không đổi sang token): màu like/reply/xóa trong `Comments/Comment.jsx` (component này hiện không dùng).
 - Màu avatar ở Xem chung là `hsl(hue …)` sinh theo từng người (dữ liệu, không phải màu giao diện). Chấm trạng thái dùng `emerald-400` / `red-400` mặc định của Tailwind.
 
@@ -48,7 +50,7 @@ Web xem phim (KLTN). React 18 + Vite 5 + Tailwind 3. Trang admin dùng Ant Desig
 
 | Route | Trang | Ghi chú |
 |---|---|---|
-| `/` | `HomePage` | Banner (8 phim mới nhất v3) + các section (`HOME_SECTIONS`) |
+| `/` | `HomePage` | Banner (1 phim ngẫu nhiên trong 8 phim mới nhất v3) + các hàng ngang (`HOME_SECTIONS`, 18 phim/hàng), desktop chồng lên đáy banner (`-mt-[10vw]`) |
 | `/phim/:slug` | `MovieDetail` | Thông tin, tập, trailer, phim liên quan (cùng thể loại đầu tiên) |
 | `/xem/:slug?sv=&tap=` | `Watch` | `sv` = chỉ số server, `tap` = slug tập; hls.js, lỗi thì chuyển sang iframe `embed` |
 | `/danh-sach/:slug` | `Catalog kind="list"` | `slug` thuộc `LIST_TYPES` |
@@ -60,17 +62,20 @@ Bộ lọc và phân trang của `Catalog` nằm trên URL: `?category=&country=
 
 **Layout / điều hướng**
 - `pages/Root.jsx`: Header, Outlet, Footer, ScrollToTop.
-- `components/Header.jsx`: header sticky + drawer mobile. Gồm dropdown `NavDropdown` (Thể loại / Quốc gia lấy từ API) và `NAV_LINKS`. Thêm mục menu thì sửa `NAV_LINKS`.
+- `components/Header.jsx`: header sticky + drawer mobile. Ở đầu trang trong suốt (gradient), cuộn quá 8px thì nền `surface`; banner trang chủ kéo lên dưới header bằng `-mt-[68px]` / `-mt-[60px]`. Gồm dropdown `NavDropdown` (Thể loại / Quốc gia lấy từ API) và `NAV_LINKS`. Thêm mục menu thì sửa `NAV_LINKS`.
 - `components/HeaderSearch.jsx`: ô tìm kiếm có gợi ý 6 phim (debounce 350ms); Enter hoặc "Xem tất cả" chuyển sang `/tim-kiem`. Props `className`, `onNavigate`.
 - `components/ScrollToTop.jsx`, `components/Footer.jsx`.
+- `components/Logo.jsx`: `Logo({ size: "md"|"lg", tagline, textClassName })` (biểu tượng cái thúng có nút play + chữ "THÚNG PHIM") và `LogoMark({ className })` (chỉ biểu tượng, màu theo `text-*`). Favicon là `public/logo.svg` (bản tĩnh cùng hình, mã màu viết trong file SVG). Đổi thương hiệu thì sửa ở đây, không viết logo riêng.
 - `AdminRouter.jsx` + `shared/constants/Permission.js`: bảo vệ route admin, trang `/403`.
 
 **Hiển thị phim** (tất cả nhận movie đã normalize)
-- `components/FeatureMovies/` (`index.jsx` + `Movie.jsx`): banner slider dùng `react-multi-carousel`, tự chạy 4 giây. Props `movies`, `loading`.
-- `components/MediaList/index.jsx`: `MediaList({ movies, title, viewAllTo })` là section có tiêu đề + link "Xem tất cả"; `MovieGrid({ movies })` là lưới card 2→6 cột (export riêng, dùng ở Catalog).
-- `components/MediaList/MovieCard.jsx`: `MovieCard({ movie })` kiểu RoPhim: poster 2:3, badge chất lượng, badge `lang`/`episodeCurrent` ở cạnh dưới, tên Việt + tên gốc.
-- `components/EpisodeList.jsx`: `EpisodeList({ movie, activeServer, activeEpisode, onSelect, disabled })` gồm tab server + lưới tập, link sang `/xem`; có `onSelect(serverIndex, episodeSlug)` thì hiện nút thay link.
-- `components/HlsPlayer.jsx`: `<HlsPlayer ref src onFatal autoPlay {...videoProps} />` (hls.js, `ref` trỏ thẳng `<video>`). Dùng ở Watch và WatchParty, không viết player thứ hai.
+- `components/FeatureMovies/index.jsx`: banner một phim (chọn ngẫu nhiên trong `movies`), props `movies`, `loading`. Gọi thêm `useKKMovie` để lấy mô tả + `trailerKey`; trên desktop sau 2,5 giây phát trailer YouTube nền (tắt tiếng, có nút bật tiếng), điều khiển bằng `postMessage` (`enablejsapi`), chỉ hiện khi đã thật sự phát; lỗi/hết/8 giây không phát được thì giữ ảnh. Cuộn ra khỏi màn hình thì tạm dừng. Không tự phát khi `prefers-reduced-motion` hoặc dưới 1025px. `react-multi-carousel` không còn được dùng.
+- `components/MediaList/index.jsx`: `MediaList({ movies, title, viewAllTo, variant })`. `variant="grid"` (mặc định) là lưới poster; `variant="row"` là hàng cuộn ngang card 16:9, có nút ‹ › khi hover (desktop), nền trong suốt. `MovieGrid({ movies })` là lưới card 2→6 cột (dùng ở Catalog). Export `ROW_ITEM_CLASS`, `ROW_GUTTER_CLASS` (độ rộng card/lề của hàng, dùng chung với skeleton).
+- `components/MediaList/MovieCard.jsx`: `MovieCard({ movie, variant })`. `"poster"` (mặc định): poster 2:3, badge chất lượng, badge `lang`/`episodeCurrent`, tên Việt + tên gốc. `"landscape"`: ảnh `thumbUrl` 16:9 qua `PosterImage`, tên phim trên ảnh, hover phóng to + hiện năm/ngôn ngữ/tập.
+- `components/EpisodeList.jsx`: `EpisodeList({ movie, activeServer, activeEpisode, onSelect, disabled, serversOnly })` gồm tab server + lưới tập, link sang `/xem`; có `onSelect(serverIndex, episodeSlug)` thì hiện nút thay link. `showServerTabs={false}`: ẩn tab server khi trang cha tự có bộ chọn phiên bản. `serversOnly`: chỉ hiện các phiên bản (Vietsub/Thuyết minh…), bấm là sang tập đầu của server đó; chỉ có một server thì không hiện gì. Dùng cho phim lẻ.
+- MovieDetail giữ phiên bản đang chọn (`serverIndex`): hàng "Phiên bản" (khi có từ 2 server, cả phim lẻ lẫn phim bộ) đổi đích của "Xem ngay" (`?sv=&tap=`) và danh sách tập bên dưới.
+- **Phim lẻ (`movie.isSingle`) không hiện "Danh sách tập"** ở MovieDetail, Watch, WatchParty; thay bằng hàng "Phiên bản" (`EpisodeList serversOnly`) khi có từ 2 server.
+- `components/HlsPlayer.jsx`: `<HlsPlayer ref src onFatal autoPlay {...videoProps} />` (hls.js, `ref` trỏ thẳng `<video>`). Dùng ở Watch và WatchParty, không viết player thứ hai. Phát cả quảng cáo KKPhim chèn trong playlist (người xem tự tua); **giữ hls.js ≥ 1.7**: bản 1.5 khai báo âm thanh với Chrome máy tính là HE-AAC (`mp4a.40.5`) trong khi stream là AAC-LC 44,1 kHz, gây lỗi tiếng (Android/iOS không bị). Không lọc bỏ đoạn quảng cáo: đoạn quảng cáo ~phút 3 thay thế ~23 giây phim (PTS phim chính nhảy), bỏ đi làm hình đứng/tiếng nhảy. Lỗi nghiêm trọng: thử `recoverMediaError` (2 lần) / `startLoad` (3 lần) rồi mới gọi `onFatal` (player dự phòng); `onError` của `<video>` chỉ dùng khi phát HLS gốc. Chờ dữ liệu quá 8 giây thì nhảy qua khoảng trống ≤ 15 giây hoặc tải lại tại chỗ; có `console.warn("[HlsPlayer] …")` để chẩn đoán.
 - `components/WatchParty/`: `PartyPlayer` (player đồng bộ, ref `{ apply, getPlayback, setRate }`), `PartyPanel` (tab chat/người xem) + `Avatar({ nickname, hue })`.
 - `components/MovieFilter.jsx`: `MovieFilter({ values, onChange(key, value), hidden })` là 5 select (thể loại, quốc gia, năm, ngôn ngữ, sắp xếp).
 - `components/Pagination.jsx`: `Pagination({ currentPage, totalPages, onChange })`.
@@ -78,7 +83,7 @@ Bộ lọc và phân trang của `Catalog` nằm trên URL: `?category=&country=
 - `components/PosterImage.jsx`: `PosterImage({ src, alt, widths=[240,360,480], sizes, className, loading })` resize qua proxy, có `srcSet`, lỗi thì quay về ảnh gốc.
 
 **Trạng thái / modal**
-- `components/Skeleton.jsx`: `RouteFallback`, `HeroSkeleton`, `MovieGridSkeleton({title,count})`, `DetailSkeleton`, `TableSkeleton`.
+- `components/Skeleton.jsx`: `RouteFallback`, `HeroSkeleton({ className })` (nhận class chiều cao từ banner), `MovieGridSkeleton({ title, count, variant })` (`variant="row"` giống hàng ngang), `DetailSkeleton`, `TableSkeleton`.
 - `components/Toast/Toast.jsx`: `toast()`, `showSuccessToast()`, `showErrorToast()`.
 - `context/ModalProvider.jsx`: `useModalContext().handlePlayTrailer(youtubeKey)` mở modal trailer. Key lấy từ `movie.trailerKey`.
 - `context/UserContext.jsx`: `useUserContext()` (chỉ admin còn dùng).
@@ -107,7 +112,7 @@ Bộ lọc và phân trang của `Catalog` nằm trên URL: `?category=&country=
 - `libs/apiClient.js`, `libs/config.js`: chỉ dùng cho backend riêng/admin.
 - Admin: `@crema/core/DataTable`, `@crema/core/Form/*`, `@crema/hook/useCallApi`, `shared/utils/*`.
 
-**Shape movie sau `normalizeKKMovie`**: `_id, slug, name (tên Việt), originName (tên gốc), posterUrl, thumbUrl (URL đầy đủ), year, time, type, typeLabel, quality, lang, episodeCurrent, episodeTotal, status, content (đã bỏ HTML), trailerKey, actors[], directors[], categories[{name,slug}], countries[{name,slug}], voteAverage, view, isCinema`. `normalizeKKDetail` thêm `servers[{ name, episodes[{ name, slug, m3u8, embed }] }]`.
+**Shape movie sau `normalizeKKMovie`**: `_id, slug, name (tên Việt), originName (tên gốc), posterUrl, thumbUrl (URL đầy đủ), year, time, type, typeLabel, quality, lang, episodeCurrent, episodeTotal, status, content (đã bỏ HTML), trailerKey, actors[], directors[], categories[{name,slug}], countries[{name,slug}], voteAverage, view, isCinema`. `normalizeKKDetail` thêm `servers[{ name, episodes[{ name, slug, m3u8, embed }] }]` và `isSingle` (mọi server có ≤ 1 tập và là `type: single` hoặc tập "Full" hoặc tổng 1 tập; phim bộ mới ra tập 1 vẫn là `false`).
 
 ## API KKPhim (nguồn phim — đã tích hợp)
 
@@ -219,14 +224,20 @@ Response của `/v1/api/...` dạng danh sách: `data.items`, `data.params.pagin
 - **2026-10-22, Xem chung (Watch Party):**
   - Thêm `@supabase/supabase-js` và `nanoid` (cài bằng `--legacy-peer-deps` vì `react-intl` xung đột peer `@types/react` từ trước).
   - Tách `HlsPlayer` khỏi `Watch.jsx`. Thêm nút "Xem chung" ở Watch, `onSelect` cho `EpisodeList`, route `/watch-party/:roomId`, `.env.example`, `docs/WATCH_PARTY.md`.
-\1- **2026-10-22, Xem chung không cần Supabase:** thêm `trystero` (P2P WebRTC, relay Nostr công cộng để tìm nhau) làm transport mặc định; tách hook khỏi Supabase qua `transport.js`. Host trùng `epoch` thì người vào phòng trước thắng (tránh người mới vào cướp host khi P2P chưa nối xong). Đã chạy E2E bằng 2 Chrome headless: 19/19 kịch bản pass.\n- Trước đó (chưa commit): modal trailer chuyển từ `react-youtube` sang iframe; thêm ScrollToTop; HeaderSearch có dropdown gợi ý.
+\1- **2026-10-22, Xem chung không cần Supabase:** thêm `trystero` (P2P WebRTC, relay Nostr công cộng để tìm nhau) làm transport mặc định; tách hook khỏi Supabase qua `transport.js`. Host trùng `epoch` thì người vào phòng trước thắng (tránh người mới vào cướp host khi P2P chưa nối xong). Đã chạy E2E bằng 2 Chrome headless: 19/19 kịch bản pass.\n- **2026-11-24, giao diện kiểu Netflix (bước 1–3):**
+  - Đổi giá trị token sang bảng màu Netflix (`primary` đỏ, `primary-ink` trắng). Header trong suốt ở đầu trang, có nền khi cuộn; sửa header sticky không bám (`overflow-x: clip`).
+  - `MediaList variant="row"`, `MovieCard variant="landscape"`, skeleton dạng hàng; trang chủ chuyển sang hàng ngang.
+  - Banner một phim + trailer nền thay slider; xóa `FeatureMovies/Movie.jsx` và `carousel.css`.
+- **2026-11-24, phim lẻ + đổi tên:** phim lẻ bỏ "Danh sách tập", thêm hàng "Phiên bản". Đổi tên trang thành "Thúng Phim", logo mới (`Logo.jsx`, `public/logo.svg`); bỏ các link favicon PNG cũ khỏi `index.html` (ảnh apple-touch-icon và `manifest.json` vẫn là logo cũ). Sửa ảnh nền trang chi tiết đè lên khung "Nội dung phim".
+- **2026-11-24, lỗi tiếng + chọn phiên bản:** nâng `hls.js` 1.5.15 → 1.7.4 (khai báo đúng codec AAC-LC, phát qua quảng cáo không lỗi tiếng; đã thử lọc bỏ quảng cáo nhưng gây mất ~23 giây phim và đứng hình nên bỏ). Trang chi tiết chọn được Vietsub/Thuyết minh trước khi bấm "Xem ngay".
+- Trước đó (chưa commit): modal trailer chuyển từ `react-youtube` sang iframe; thêm ScrollToTop; HeaderSearch có dropdown gợi ý.
 
-## Lộ trình theo RoPhim (chưa làm)
+## Lộ trình kiểu Netflix
 
-2. ~~MovieCard kiểu RoPhim~~ (xong). Còn lại: section trang chủ chuyển từ lưới sang carousel ngang (thêm prop vào `MediaList`, không tạo component mới).
-3. Banner cao hơn (~860px), section bên dưới chồng lên (`-mb-[120px]`), thêm dải thumbnail.
-4. Section mới: "Chủ đề" (ô gradient theo thể loại, dùng `useKKCategories`). "Top 10" chưa có nguồn dữ liệu.
-5. ~~Header: dropdown Thể loại/Quốc gia~~ (xong).
+1. ~~Token màu + header trong suốt~~ (xong).
+2. ~~Hàng ngang + card 16:9 có hover~~ (xong).
+3. ~~Banner một phim + trailer nền~~ (xong).
+4. Chưa làm: trang chi tiết mở dạng modal trên trang chủ (background location trong router), hàng "Đang xem dở" lưu bằng localStorage (cần xác nhận vì phía người xem không có tính năng cá nhân), trang xem toàn màn hình + nút tập tiếp theo. "Top 10" chưa có nguồn dữ liệu.
 
 ## Lệnh
 

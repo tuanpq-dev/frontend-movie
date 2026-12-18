@@ -112,7 +112,11 @@ const Watch = () => {
                             </Link>
                         </h1>
                         <p className="mt-1 text-sm text-muted">
-                            {[movie.originName, server?.name, episode?.name]
+                            {[
+                                movie.originName,
+                                server?.name,
+                                !movie.isSingle && episode?.name,
+                            ]
                                 .filter(Boolean)
                                 .join(" • ")}
                         </p>
@@ -147,7 +151,20 @@ const Watch = () => {
                     </div>
                 </div>
 
-                {episodes.length > 1 || servers.length > 1 ? (
+                {movie.isSingle ? (
+                    servers.length > 1 && (
+                        <div className="mt-5 flex flex-wrap items-center gap-3">
+                            <span className="text-sm text-muted">
+                                Phiên bản
+                            </span>
+                            <EpisodeList
+                                movie={movie}
+                                activeServer={serverIndex}
+                                serversOnly
+                            />
+                        </div>
+                    )
+                ) : episodes.length > 1 || servers.length > 1 ? (
                     <section className="mt-6 rounded-xl bg-surface-2 p-4 sm:p-5">
                         <h2 className="mb-4 text-lg font-semibold">
                             Danh sách tập

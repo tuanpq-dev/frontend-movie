@@ -6,6 +6,7 @@ import {
     faYoutube,
 } from "@fortawesome/free-brands-svg-icons";
 import { Link } from "react-router-dom";
+import Logo from "./Logo";
 
 const Footer = () => {
     return (
@@ -13,11 +14,8 @@ const Footer = () => {
             <div className="mx-auto grid gap-10 sm:grid-cols-2 lg:max-w-screen-xl lg:grid-cols-footer">
                 <div>
                     <h2>
-                        <Link
-                            to="/"
-                            className="text-3xl font-black uppercase tracking-wide text-red-500"
-                        >
-                            Một phim
+                        <Link to="/" aria-label="Thúng Phim - Trang chủ">
+                            <Logo size="lg" tagline={false} />
                         </Link>
                     </h2>
                     <p className="mt-5 max-w-[90%] text-sm leading-6 text-gray-400">
@@ -161,7 +159,7 @@ const Footer = () => {
                 </div>
             </div>
             <div className="mx-auto mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 py-4 text-sm text-gray-400 md:flex-row lg:max-w-screen-xl">
-                <p>© 2026 Mot Phim. All rights reserved.</p>
+                <p>© 2026 Thúng Phim. All rights reserved.</p>
                 <div className="flex items-center gap-3">
                     <a
                         href="#!"

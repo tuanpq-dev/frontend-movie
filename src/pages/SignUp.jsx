@@ -87,7 +87,7 @@ const SignIn = () => {
                             to="/"
                             className="text-3xl font-bold uppercase text-red-500"
                         >
-                            Mọt phim
+                            Thúng Phim
                         </Link>
                     </h1>
                     <h2 className="mt-10 text-3xl text-[#010101]">Đăng ký</h2>

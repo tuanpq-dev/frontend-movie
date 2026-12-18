@@ -249,7 +249,7 @@ const AuthModal = ({ initialMode = "login", onClose }) => {
 
                 <div className="pr-10">
                     <p className="text-xs font-black uppercase tracking-wide text-red-500 sm:text-sm">
-                        Một phim
+                        Thúng Phim
                     </p>
                     <h2 className="mt-1.5 text-xl font-bold sm:mt-2 sm:text-2xl">
                         {isLogin ? "Đăng nhập" : "Đăng ký"}

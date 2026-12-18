@@ -457,7 +457,7 @@ const WatchPartyRoom = ({ roomId, identity, onKicked }) => {
                 {movie && (episodes.length > 1 || servers.length > 1) && (
                     <section className="min-w-0 rounded-xl bg-surface-2 p-4 sm:p-5 min-[1025px]:col-start-1">
                         <h2 className="mb-4 text-lg font-semibold">
-                            Danh sách tập
+                            {movie.isSingle ? "Phiên bản" : "Danh sách tập"}
                         </h2>
                         <EpisodeList
                             key={`${movie.slug}-${serverIndex}`}
@@ -466,6 +466,7 @@ const WatchPartyRoom = ({ roomId, identity, onKicked }) => {
                             activeEpisode={episode?.slug}
                             onSelect={selectEpisode}
                             disabled={!party.canControl}
+                            serversOnly={movie.isSingle}
                         />
                     </section>
                 )}
