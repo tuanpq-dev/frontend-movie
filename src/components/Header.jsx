@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import HeaderSearch from "./HeaderSearch";
+import Logo from "./Logo";
 import { useKKCategories, useKKCountries } from "@/hooks/useMovieData";
 
 const NAV_LINKS = [
@@ -14,7 +15,8 @@ const NAV_LINKS = [
 ];
 
 const navItemClass =
-    "block py-3 text-sm text-gray-200 transition-colors hover:text-primary min-[1025px]:py-2";
+    "block py-3 text-sm text-gray-300 transition-colors hover:text-white min-[1025px]:py-2";
+const navActiveClass = "font-semibold text-white";
 
 // Dropdown Thể loại / Quốc gia: nổi trên desktop, xổ xuống trong drawer mobile.
 const NavDropdown = ({ label, items = [], basePath }) => {
@@ -42,7 +44,7 @@ const NavDropdown = ({ label, items = [], basePath }) => {
                 type="button"
                 onClick={() => setOpen((value) => !value)}
                 className={`${navItemClass} flex w-full items-center gap-1.5 ${
-                    pathname.startsWith(basePath) ? "text-primary" : ""
+                    pathname.startsWith(basePath) ? navActiveClass : ""
                 }`}
                 aria-expanded={open}
             >
@@ -58,7 +60,7 @@ const NavDropdown = ({ label, items = [], basePath }) => {
                         <Link
                             key={item.slug}
                             to={`${basePath}/${item.slug}`}
-                            className="truncate rounded-md px-2 py-1.5 text-sm text-gray-300 transition-colors hover:bg-white/5 hover:text-primary"
+                            className="truncate rounded-md px-2 py-1.5 text-sm text-gray-300 transition-colors hover:bg-white/5 hover:text-white"
                         >
                             {item.name}
                         </Link>
@@ -71,6 +73,7 @@ const NavDropdown = ({ label, items = [], basePath }) => {
 
 const Header = () => {
     const [showMenuDrawer, setShowMenuDrawer] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
     const { data: categories } = useKKCategories();
     const { data: countries } = useKKCountries();
     const { pathname, search } = useLocation();
@@ -80,8 +83,22 @@ const Header = () => {
         setShowMenuDrawer(false);
     }, [pathname, search]);
 
+    // Ở đầu trang header trong suốt (nằm đè lên banner), cuộn xuống thì có nền.
+    useEffect(() => {
+        const handleScroll = () => setScrolled(window.scrollY > 8);
+        handleScroll();
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
+
     return (
-        <header className="sticky top-0 z-[8] flex h-[68px] items-center gap-3 bg-surface/95 px-3 font-medium text-white shadow-lg shadow-black/20 sm:px-4 min-[1025px]:h-[60px] min-[1025px]:gap-4 min-[1025px]:px-5">
+        <header
+            className={`sticky top-0 z-[8] flex h-[68px] items-center gap-3 px-3 font-medium text-white transition-colors duration-300 sm:px-4 min-[1025px]:h-[60px] min-[1025px]:gap-4 min-[1025px]:px-12 ${
+                scrolled || showMenuDrawer
+                    ? "bg-surface shadow-lg shadow-black/30"
+                    : "bg-gradient-to-b from-surface/80 to-transparent"
+            }`}
+        >
             <button
                 type="button"
                 onClick={() => setShowMenuDrawer(true)}
@@ -91,18 +108,12 @@ const Header = () => {
                 <img src="/more.svg" alt="" className="h-4 w-4 invert" />
             </button>
 
-            <Link to="/" className="flex shrink-0 items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/80 text-xs text-primary min-[1025px]:h-9 min-[1025px]:w-9">
-                    ▶
-                </span>
-                <span className="hidden sm:block">
-                    <span className="block text-lg font-black leading-5">
-                        Một Phim
-                    </span>
-                    <span className="block text-[10px] text-gray-400">
-                        Phim hay có rõ
-                    </span>
-                </span>
+            <Link
+                to="/"
+                className="shrink-0"
+                aria-label="Thúng Phim - Trang chủ"
+            >
+                <Logo textClassName="hidden sm:block" />
             </Link>
 
             <HeaderSearch className="ml-auto w-full max-w-[min(390px,60vw)] min-[1025px]:ml-0 min-[1025px]:w-[min(390px,30vw)]" />
@@ -140,7 +151,7 @@ const Header = () => {
                             <NavLink
                                 to={link.to}
                                 className={({ isActive }) =>
-                                    `${navItemClass} ${isActive ? "text-primary" : ""}`
+                                    `${navItemClass} ${isActive ? navActiveClass : ""}`
                                 }
                             >
                                 {link.label}

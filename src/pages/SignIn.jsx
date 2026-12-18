@@ -169,7 +169,7 @@ const SignIn = () => {
                             to="/"
                             className="text-3xl font-bold uppercase text-red-500"
                         >
-                            Mọt phim
+                            Thúng Phim
                         </Link>
                     </h1>
 

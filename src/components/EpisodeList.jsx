@@ -1,18 +1,62 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
+const pillClass = (active) =>
+    `rounded-full px-4 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+        active
+            ? "bg-primary text-primary-ink"
+            : "bg-surface-3 text-white hover:bg-surface-4"
+    }`;
+
 // Chọn server + tập; mặc định link sang /xem/:slug?sv=&tap=.
 // Có onSelect(serverIndex, episodeSlug) thì hiện nút thay cho link (dùng ở phòng xem chung).
+// serversOnly: chỉ hiện các phiên bản (server), bấm là sang tập đầu của server đó; dùng cho phim lẻ.
+// Phim chỉ có một server thì không hiện gì.
+// showServerTabs=false: ẩn tab server (trang cha tự hiện bộ chọn phiên bản, truyền activeServer xuống).
 const EpisodeList = ({
     movie,
     activeServer = 0,
     activeEpisode,
     onSelect,
     disabled = false,
+    serversOnly = false,
+    showServerTabs = true,
 }) => {
     const [serverIndex, setServerIndex] = useState(activeServer);
     const servers = movie.servers || [];
     const server = servers[serverIndex] || servers[0];
+
+    if (serversOnly) {
+        if (servers.length < 2) return null;
+        return (
+            <div className="flex flex-wrap gap-2">
+                {servers.map((item, index) => {
+                    const first = item.episodes[0];
+                    if (!first) return null;
+                    const className = pillClass(index === activeServer);
+                    return onSelect ? (
+                        <button
+                            key={item.name}
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => onSelect(index, first.slug)}
+                            className={className}
+                        >
+                            {item.name}
+                        </button>
+                    ) : (
+                        <Link
+                            key={item.name}
+                            to={`/xem/${movie.slug}?sv=${index}&tap=${first.slug}`}
+                            className={className}
+                        >
+                            {item.name}
+                        </Link>
+                    );
+                })}
+            </div>
+        );
+    }
 
     if (!server) {
         return <p className="text-sm text-muted">Phim chưa có tập nào.</p>;
@@ -20,18 +64,14 @@ const EpisodeList = ({
 
     return (
         <div>
-            {servers.length > 1 && (
+            {showServerTabs && servers.length > 1 && (
                 <div className="mb-4 flex flex-wrap gap-2">
                     {servers.map((item, index) => (
                         <button
                             key={item.name}
                             type="button"
                             onClick={() => setServerIndex(index)}
-                            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                                index === serverIndex
-                                    ? "bg-primary text-primary-ink"
-                                    : "bg-surface-3 text-white hover:bg-surface-4"
-                            }`}
+                            className={pillClass(index === serverIndex)}
                         >
                             {item.name}
                         </button>

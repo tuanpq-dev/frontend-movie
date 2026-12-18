@@ -5,24 +5,24 @@ export default {
     content: ["./index.html", "./src/**/*.{js,jsx}"],
     theme: {
         extend: {
-            // Bảng màu tham khảo RoPhim
+            // Bảng màu kiểu Netflix (nền gần đen, nhấn đỏ)
             colors: {
                 surface: {
-                    DEFAULT: "#191B24", // nền trang
-                    top: "#202331", // nền banner/drawer
-                    2: "#282B3A", // card, dropdown, panel
-                    3: "#2F3346", // hover, skeleton
-                    4: "#3E435C",
-                    5: "#535D8E",
-                    footer: "#0F111A",
+                    DEFAULT: "#141414", // nền trang
+                    top: "#181818", // nền drawer, panel nổi
+                    2: "#1F1F1F", // card, dropdown, panel
+                    3: "#2A2A2A", // hover, skeleton
+                    4: "#333333",
+                    5: "#4D4D4D",
+                    footer: "#0B0B0B",
                 },
                 primary: {
-                    DEFAULT: "#FFD875",
-                    hover: "#FFDE8A",
-                    ink: "#191B24", // chữ trên nền primary/trắng
+                    DEFAULT: "#E50914",
+                    hover: "#F6121D",
+                    ink: "#FFFFFF", // chữ trên nền primary (đỏ)
                 },
-                accent: "#1667CF", // badge lồng tiếng/tập (xanh RoPhim)
-                muted: "#AAAAAA",
+                accent: "#1667CF", // badge lồng tiếng/tập
+                muted: "#B3B3B3",
                 line: "rgb(255 255 255 / 0.06)",
             },
             fontFamily: {

@@ -181,7 +181,7 @@ const SideBar = ({ onLoadComplete, onCollapsedChange }) => {
                             collapsed ? "lg:hidden" : ""
                         }`}
                     >
-                        MỌT PHIM
+                        THÚNG PHIM
                     </button>
                     {collapsed && (
                         <button

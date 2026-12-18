@@ -146,12 +146,19 @@ export const normalizeKKList = (response) => {
     };
 };
 
+// Phim lẻ: mỗi server chỉ có một tập (thường tên "Full") và là phim lẻ/đánh dấu Full.
+// Phim bộ mới ra tập 1 vẫn là phim bộ.
+const isSingleMovie = (movie, servers) =>
+    servers.every((server) => server.episodes.length <= 1) &&
+    (movie.type === "single" ||
+        /full/i.test(movie.episodeCurrent || "") ||
+        String(movie.episodeTotal) === "1");
+
 export const normalizeKKDetail = (response) => {
     if (!response?.movie) return null;
-    return {
-        ...normalizeKKMovie(response.movie),
-        servers: normalizeServers(response.episodes),
-    };
+    const movie = normalizeKKMovie(response.movie);
+    const servers = normalizeServers(response.episodes);
+    return { ...movie, servers, isSingle: isSingleMovie(movie, servers) };
 };
 
 // Thể loại / quốc gia: [{ name, slug }]; năm: [{ name, slug }] với slug = năm.
